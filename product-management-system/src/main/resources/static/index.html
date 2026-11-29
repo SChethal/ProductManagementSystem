@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product Management System</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%236d28d9'/></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <nav class="navbar app-nav sticky-top">
+        <div class="container-fluid px-3 px-md-5">
+            <a class="navbar-brand" href="#home"><span aria-hidden="true">📦</span> Alva's Store</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="nav-pill" href="#home">Home</a>
+                <a class="nav-pill" href="#products">All Products</a>
+                <a class="nav-pill" href="#reports">Reports</a>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container">
+    <div id="alertBox" class="mt-3" aria-live="assertive"></div>
+
+    <section class="view" id="view-home">
+        <div class="hero">
+            <h1>Product <span>Management</span> System</h1>
+            <p>Efficiently manage products, categories, prices and stock records</p>
+            <a href="#products" class="btn btn-glow">View All Products</a>
+        </div>
+        <div class="row g-4 cards justify-content-center">
+            <div class="col-sm-6 col-lg-4">
+                <a href="#add" class="module-card">
+                    <span class="icon" aria-hidden="true">➕</span>
+                    <h2>Add Product</h2>
+                    <p>Register new products with category, price and stock quantity</p>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <a href="#update" class="module-card">
+                    <span class="icon" aria-hidden="true">✏️</span>
+                    <h2>Update Product</h2>
+                    <p>Change product details, prices and stock levels</p>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <a href="#delete" class="module-card">
+                    <span class="icon" aria-hidden="true">🗑️</span>
+                    <h2>Delete Product</h2>
+                    <p>Remove product records from the inventory</p>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <a href="#products" class="module-card">
+                    <span class="icon" aria-hidden="true">📦</span>
+                    <h2>View Products</h2>
+                    <p>Display all products or search by product ID</p>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <a href="#reports" class="module-card">
+                    <span class="icon" aria-hidden="true">📊</span>
+                    <h2>Reports</h2>
+                    <p>Generate price, category and top stock reports</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="view narrow" id="view-form" hidden>
+        <div class="page-title">
+            <h1 id="formTitle">Add <span>Product</span></h1>
+            <p id="formTitleSub">Enter the details of the new product</p>
+        </div>
+        <div class="glass panel mb-4" id="updatePicker">
+            <label for="updateSelect" class="form-label">Choose the product to update</label>
+            <select id="updateSelect" class="form-select"></select>
+        </div>
+        <form class="glass panel" id="productForm" novalidate>
+            <div class="alert alert-danger d-none" id="formError" role="alert"></div>
+            <input type="hidden" id="productId">
+            <div class="mb-3">
+                        <label for="productName" class="form-label">Product name</label>
+                        <input id="productName" class="form-control" type="text" maxlength="100" placeholder="Wireless Mouse" required>
+                        <div class="invalid-feedback" id="productNameError"></div>
+                    </div>
+            <div class="mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <input id="category" class="form-control" type="text" maxlength="50" list="categoryList" placeholder="Electronics" required>
+                        <div class="invalid-feedback" id="categoryError"></div>
+                    </div>
+            <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label for="price" class="form-label">Price (₹)</label>
+                        <input id="price" class="form-control" type="number" min="0.01" max="99999999.99" step="0.01" placeholder="599.00" required>
+                        <div class="invalid-feedback" id="priceError"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="quantity" class="form-label">Quantity</label>
+                        <input id="quantity" class="form-control" type="number" min="0" max="2147483647" step="1" placeholder="25" required>
+                        <div class="invalid-feedback" id="quantityError"></div>
+                    </div>
+            </div>
+            <button type="submit" class="btn btn-glow" id="saveButton">Add product</button>
+            <button type="button" class="btn btn-outline-secondary ms-2" id="resetButton">Reset</button>
+        </form>
+    </section>
+
+    <section class="view narrow" id="view-delete" hidden>
+        <div class="page-title">
+            <h1>Delete <span>Product</span></h1>
+            <p>Choose a product, check its details, then delete it</p>
+        </div>
+        <div class="glass panel mb-4">
+            <label for="deleteSelect" class="form-label">Choose the product to delete</label>
+            <select id="deleteSelect" class="form-select"></select>
+        </div>
+        <article class="glass panel" id="deleteDetails" hidden>
+            <h2 id="detailName"></h2>
+            <dl class="row" id="detailList"></dl>
+            <button type="button" class="btn btn-danger btn-remove" id="deleteButton">Delete product</button>
+        </article>
+    </section>
+
+    <section class="view" id="view-products" hidden>
+        <div class="page-title">
+            <h1>Product <span>Records</span></h1>
+            <p>View all products or search by product ID</p>
+        </div>
+        <div class="row g-3 mb-4" aria-label="Inventory summary">
+            <div class="col-6 col-lg-3"><article class="glass stat"><p>Products</p><strong id="statProducts">0</strong></article></div>
+            <div class="col-6 col-lg-3"><article class="glass stat"><p>Units in stock</p><strong id="statUnits">0</strong></article></div>
+            <div class="col-6 col-lg-3"><article class="glass stat"><p>Stock value</p><strong id="statValue">₹0</strong></article></div>
+            <div class="col-6 col-lg-3"><article class="glass stat stat-warning"><p>Need restocking</p><strong id="statLow">0</strong></article></div>
+        </div>
+        <form class="glass panel mb-4" id="searchForm">
+            <label for="searchId" class="form-label">Search by product ID (leave blank to show all)</label>
+            <div class="d-flex flex-wrap gap-2">
+                <input type="number" id="searchId" class="form-control flex-grow-1 w-auto" min="1" max="2147483647" step="1" placeholder="Enter product ID">
+                <button type="submit" class="btn btn-teal">Search</button>
+                <button type="button" class="btn btn-outline-secondary" id="showAllButton">Show all</button>
+            </div>
+        </form>
+        <div class="glass panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 id="tableTitle" class="mb-0">All products</h2>
+                <span class="count-pill" id="rowCount"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">ID</th><th scope="col">Product</th><th scope="col">Category</th>
+                        <th scope="col" class="text-end">Price</th><th scope="col">Quantity</th>
+                        <th scope="col">Status</th><th scope="col" class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="productRows"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="view" id="view-reports" hidden>
+        <div class="page-title">
+            <h1>Product <span>Reports</span></h1>
+            <p>Filter by price or category, or list the products with the most stock</p>
+        </div>
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <form class="glass panel h-100 report-form" data-report="price" data-param="minPrice">
+                    <h2>Price report</h2>
+                    <label for="minPrice" class="form-label">Minimum price (₹)</label>
+                    <input type="number" id="minPrice" class="form-control mb-3" min="0" step="0.01" placeholder="500" required>
+                    <button class="btn btn-teal w-100" type="submit">Show by price</button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form class="glass panel h-100 report-form" data-report="category" data-param="category">
+                    <h2>Category report</h2>
+                    <label for="filterCategory" class="form-label">Category</label>
+                    <input type="text" id="filterCategory" class="form-control mb-3" list="categoryList" maxlength="50" placeholder="Electronics" required>
+                    <button class="btn btn-teal w-100" type="submit">Show by category</button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form class="glass panel h-100 report-form" data-report="top-stock" data-param="limit">
+                    <h2>Top stock report</h2>
+                    <label for="limit" class="form-label">Number of products</label>
+                    <input type="number" id="limit" class="form-control mb-3" min="1" max="100" step="1" value="5" required>
+                    <button class="btn btn-teal w-100" type="submit">Show top stock</button>
+                </form>
+            </div>
+        </div>
+        <div class="glass panel" id="reportPanel" hidden>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 id="reportTitle" class="mb-0">Report</h2>
+                <span class="count-pill" id="reportCount"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">ID</th><th scope="col">Product</th><th scope="col">Category</th>
+                        <th scope="col" class="text-end">Price</th><th scope="col">Quantity</th>
+                        <th scope="col">Status</th><th scope="col" class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="reportRows"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <datalist id="categoryList"></datalist>
+</main>
+
+<div class="feature-bar">
+    <div><span aria-hidden="true">🌱</span><p>Spring Boot REST API</p></div>
+    <div><span aria-hidden="true">🗄️</span><p>MySQL with JPA</p></div>
+    <div><span aria-hidden="true">✅</span><p>Full Validation</p></div>
+</div>
+
+<footer>© 2026 Product Management System | AIET, Mijar | Spring Boot Mini Project</footer>
+
+<!-- Delete confirmation -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="deleteTitle">Delete product</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="deleteMessage"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger btn-remove" id="confirmDeleteButton">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div class="toast text-bg-success border-0" id="toast" role="status" aria-live="polite">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
